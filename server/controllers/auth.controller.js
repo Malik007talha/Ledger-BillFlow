@@ -3,7 +3,12 @@ import { env } from '../config/environment.js';
 import * as auth from '../services/auth.service.js';
 import { ok, ApiError } from '../utils/apiResponse.js';
 
-const cookie = { httpOnly: true, secure: env.isProd, sameSite: 'lax', path: '/' };
+const cookie = {
+  httpOnly: true,
+  secure: env.isProd,
+  sameSite: env.isProd ? 'none' : 'lax',
+  path: '/',
+};
 
 function startSession(res, user, status = 200) {
   res.cookie('token', auth.signToken(user), { ...cookie, maxAge: 7 * 86_400_000 });
