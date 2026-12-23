@@ -1,0 +1,209 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: light;
+
+  --color-primary: #287F89;
+  --color-secondary: #3B8991;
+
+  --color-background: #FFFFFF;
+  --color-sidebar: #F8FAFA;
+  --color-card: #FFFFFF;
+  --color-soft-teal: #EAF5F4;
+
+  --color-border: #E5EBEB;
+
+  --color-text: #263638;
+  --color-text-secondary: #7D8B8D;
+
+  --color-success: #39836F;
+  --color-warning: #D9B66F;
+  --color-danger: #B85D62;
+
+  --color-hover: #F0F7F7;
+  --color-input: #FFFFFF;
+  --color-overlay: rgba(18, 35, 37, 0.48);
+
+  --shadow-card: 0 1px 3px rgba(38, 54, 56, 0.06);
+}
+
+.dark {
+  color-scheme: dark;
+
+  --color-primary: #3B929B;
+  --color-secondary: #58A5AC;
+
+  --color-background: #121B1D;
+  --color-sidebar: #172225;
+  --color-card: #1D2A2D;
+  --color-soft-teal: #243B3D;
+
+  --color-border: #304144;
+
+  --color-text: #F1F6F6;
+  --color-text-secondary: #9AABAD;
+
+  --color-success: #58A88E;
+  --color-warning: #D9B66F;
+  --color-danger: #D4777B;
+
+  --color-hover: #243638;
+  --color-input: #1D2A2D;
+  --color-overlay: rgba(0, 0, 0, 0.65);
+
+  --shadow-card: 0 2px 8px rgba(0, 0, 0, 0.16);
+}
+
+@layer base {
+  html {
+    background-color: var(--color-background);
+  }
+
+  body {
+    background-color: var(--color-background);
+    color: var(--color-text);
+    @apply antialiased;
+    transition:
+      background-color 200ms ease,
+      color 200ms ease;
+  }
+
+  * {
+    border-color: var(--color-border);
+  }
+
+  ::selection {
+    background-color: var(--color-soft-teal);
+    color: var(--color-text);
+  }
+}
+
+
+@layer components {
+  .card {
+    background-color: var(--color-card);
+    border: 1px solid var(--color-border);
+    box-shadow: var(--shadow-card);
+    @apply rounded-lg;
+    transition:
+      background-color 200ms ease,
+      border-color 200ms ease;
+  }
+
+  .field {
+    width: 100%;
+    background-color: var(--color-input);
+    color: var(--color-text);
+    border: 1px solid var(--color-border);
+    @apply rounded-md px-3 py-2 text-sm outline-none;
+    transition:
+      border-color 150ms ease,
+      box-shadow 150ms ease,
+      background-color 200ms ease;
+  }
+
+  .field::placeholder {
+    color: var(--color-text-secondary);
+  }
+
+  .field:focus {
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary) 18%, transparent);
+  }
+
+  .field[aria-invalid="true"] {
+    border-color: var(--color-danger);
+  }
+
+  .link {
+    color: var(--color-primary);
+    @apply font-medium hover:underline;
+  }
+
+  .muted {
+    color: var(--color-text-secondary);
+    @apply text-sm;
+  }
+
+  .app-sidebar {
+    background-color: var(--color-sidebar);
+    border-color: var(--color-border);
+  }
+
+  .app-header {
+    background-color: var(--color-card);
+    border-color: var(--color-border);
+  }
+
+  .nav-item {
+    color: var(--color-text-secondary);
+    transition:
+      background-color 150ms ease,
+      color 150ms ease;
+  }
+
+  .nav-item:hover {
+    background-color: var(--color-hover);
+    color: var(--color-text);
+  }
+
+  .nav-item-active {
+    background-color: var(--color-soft-teal);
+    color: var(--color-primary);
+  }
+
+  .table-header {
+    color: var(--color-text-secondary);
+    border-color: var(--color-border);
+  }
+
+  .table-row {
+    border-color: var(--color-border);
+  }
+
+  .table-row:hover {
+    background-color: var(--color-hover);
+  }
+
+  .btn-primary {
+    background-color: var(--color-primary);
+    color: #FFFFFF;
+    transition: background-color 150ms ease;
+  }
+
+  .btn-secondary {
+    background-color: var(--color-card);
+    color: var(--color-text);
+    border: 1px solid var(--color-border);
+  }
+
+  .btn-secondary:hover {
+    background-color: var(--color-hover);
+  }
+
+  .btn-danger {
+    background-color: var(--color-danger);
+    color: #FFFFFF;
+  }
+
+  .btn-danger:hover {
+    filter: brightness(0.92);
+  }
+
+  .theme-toggle {
+    color: var(--color-text-secondary);
+    transition: background-color 150ms ease, color 150ms ease;
+  }
+
+  .theme-toggle:hover {
+    background-color: var(--color-hover);
+    color: var(--color-primary);
+  }
+
+
+  .btn-primary:hover {
+    background-color: var(--color-secondary);
+  }
+}
