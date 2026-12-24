@@ -6,6 +6,7 @@ export const customerService = {
   create: (d) => api.post('/customers', d),
   update: (id, d) => api.put(`/customers/${id}`, d),
   archive: (id) => api.delete(`/customers/${id}`),
+  permanentlyDelete: (id) => api.delete(`/customers/${id}/permanent`),
   restore: (id) => api.post(`/customers/${id}/restore`),
   invite: (id) => api.post(`/customers/${id}/invite`),
 };

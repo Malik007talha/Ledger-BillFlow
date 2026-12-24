@@ -96,15 +96,24 @@ export async function payments(req, res) {
 }
 
 export async function account(req, res) {
-  const customers = await Customer.find({ userId: req.user._id, archived: false })
+  const customers = await Customer.find({
+    userId: req.user._id,
+    archived: false,
+    accountDeleted: { $ne: true },
+  })
     .select('name email phone company taxId address businessId stripePaymentMethodId')
     .populate('businessId', 'name').lean();
   return ok(res, customers.map(({ stripePaymentMethodId, ...c }) => ({ ...c, hasSavedCard: Boolean(stripePaymentMethodId) })));
 }
 
 async function myCustomer(req) {
-  const customer = await Customer.findOne({ _id: req.params.id, userId: req.user._id, archived: false });
-  if (!customer) throw notFoundError('Account');
+  const customer = await Customer.findOne({
+    _id: req.params.id,
+    userId: req.user._id,
+    archived: false,
+    accountDeleted: { $ne: true },
+  });
+    if (!customer) throw notFoundError('Account');
   return customer;
 }
 

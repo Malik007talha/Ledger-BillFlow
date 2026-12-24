@@ -3,6 +3,9 @@ import User from '../models/User.js';
 import Subscription, { LIVE_STATUSES } from '../models/Subscription.js';
 import Invoice, { OPEN_STATUSES } from '../models/Invoice.js';
 import Payment from '../models/Payment.js';
+import DunningRecord from '../models/DunningRecord.js';
+import Notification from '../models/Notification.js';
+import mongoose from 'mongoose';
 import { ApiError } from '../utils/apiResponse.js';
 import { sendPasswordLink } from './auth.service.js';
 import { sendTemplate } from './email.service.js';
@@ -44,4 +47,50 @@ export async function inviteToPortal(customer) {
   });
 }
 
-export const findOwnedCustomers = (userId) => Customer.find({ userId, archived: false });
+export const findOwnedCustomers = (userId) => Customer.find({
+  userId,
+  archived: false,
+  accountDeleted: { $ne: true },
+});
+
+export async function permanentlyDeleteCustomer(customer) {
+  const current = await Customer.findOne({
+    _id: customer._id,
+    businessId: customer.businessId,
+  });
+
+  if (!current) {
+    throw new ApiError(404, 'Customer not found');
+  }
+
+  if (current.accountDeleted) {
+    throw new ApiError(409, 'Customer account is already deleted');
+  }
+
+  const userId = current.userId;
+
+  // Preserve financial records and mark customer as deleted.
+  current.accountDeleted = true;
+  current.accountDeletedAt = new Date();
+  current.archived = true;
+  current.userId = undefined;
+
+  await current.save();
+
+  // Delete login only if no other customer profile uses it.
+  if (userId) {
+    const remainingProfiles = await Customer.countDocuments({
+      userId,
+      accountDeleted: { $ne: true },
+    });
+
+    if (remainingProfiles === 0) {
+      await User.deleteOne({
+        _id: userId,
+        role: 'customer',
+      });
+    }
+  }
+
+  return current;
+}

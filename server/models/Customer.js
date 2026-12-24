@@ -14,6 +14,14 @@ const schema = new mongoose.Schema({
   stripeCustomerId: String,
   stripePaymentMethodId: String,
   archived: { type: Boolean, default: false },
+  accountDeleted: {
+    type: Boolean,
+    default: false,
+  },
+  accountDeletedAt: {
+    type: Date,
+    default: null,
+  },
 }, { timestamps: true });
 
 schema.index({ businessId: 1, email: 1 }, { unique: true });

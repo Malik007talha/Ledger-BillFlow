@@ -15,6 +15,7 @@ router.post('/', validate(s.customerCreate), asyncHandler(c.create));
 router.get('/:id', asyncHandler(c.get));
 router.put('/:id', validate(s.customer), asyncHandler(c.update));
 router.delete('/:id', asyncHandler(c.archive));
+router.delete('/:id/permanent', asyncHandler(c.permanentlyDelete));
 router.post('/:id/restore', asyncHandler(c.restore));
 router.post('/:id/invite', asyncHandler(c.invite));
 
