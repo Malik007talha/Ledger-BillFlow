@@ -70,3 +70,11 @@ export const settings = z.object({
 });
 export const checkout = z.object({ saveCard: z.boolean().default(false) });
 export const confirm = z.object({ paymentIntentId: z.string().regex(/^pi_[A-Za-z0-9_]+$/) });
+
+export const customerCreate = customer.extend({
+  password,
+  confirmPassword: z.string().min(1, 'Confirm your password'),
+}).refine((data) => data.password === data.confirmPassword, {
+  path: ['confirmPassword'],
+  message: 'Passwords do not match',
+});

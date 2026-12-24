@@ -23,6 +23,14 @@ export const customerSchema = z.object({
   taxId: z.string(),
   address: z.object({ line1: z.string(), city: z.string(), state: z.string(), postalCode: z.string(), country: z.string() }),
 });
+export const customerCreateSchema = customerSchema.extend({
+  password,
+  confirmPassword: z.string().min(1, 'Confirm your password'),
+}).refine((data) => data.password === data.confirmPassword, {
+  path: ['confirmPassword'],
+  message: 'Passwords do not match',
+});
+
 export const planSchema = z.object({
   name: required,
   description: z.string(),

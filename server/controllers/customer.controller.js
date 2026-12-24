@@ -1,6 +1,7 @@
 import Customer from '../models/Customer.js';
+import User from '../models/User.js';
 import * as service from '../services/customer.service.js';
-import { ok, notFoundError } from '../utils/apiResponse.js';
+import { ok, notFoundError, ApiError } from '../utils/apiResponse.js';
 import { paginate, escapeRegex } from '../utils/paginate.js';
 
 const owned = async (req) => {
@@ -22,12 +23,35 @@ export async function list(req, res) {
 export const get = async (req, res) => ok(res, await service.customerProfile(await owned(req)));
 
 export async function create(req, res) {
-  return ok(res, await Customer.create({ ...req.body, businessId: req.businessId }), { status: 201 });
+  const { password, confirmPassword, ...customerData } = req.body;
+
+  if (await User.exists({ email: customerData.email })) {
+    throw new ApiError(409, 'An account with this email already exists. Use another email.');
+  }
+
+  const user = await User.create({
+    name: customerData.name,
+    email: customerData.email,
+    password,
+    role: 'customer',
+  });
+
+  try {
+    const customer = await Customer.create({
+      ...customerData,
+      businessId: req.businessId,
+      userId: user._id,
+    });
+
+    return ok(res, customer, { status: 201 });
+  } catch (error) {
+    await User.deleteOne({ _id: user._id });
+    throw error;
+  }
 }
 
 export async function update(req, res) {
   const customer = await owned(req);
-  // Changing the email detaches the old portal login.
   if (customer.email !== req.body.email) customer.userId = undefined;
   customer.set(req.body);
   await customer.save();

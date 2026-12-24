@@ -11,7 +11,7 @@ const router = Router();
 router.use(authenticate, requireRole('merchant'), businessAccess);
 
 router.get('/', asyncHandler(c.list));
-router.post('/', validate(s.customer), asyncHandler(c.create));
+router.post('/', validate(s.customerCreate), asyncHandler(c.create));
 router.get('/:id', asyncHandler(c.get));
 router.put('/:id', validate(s.customer), asyncHandler(c.update));
 router.delete('/:id', asyncHandler(c.archive));
