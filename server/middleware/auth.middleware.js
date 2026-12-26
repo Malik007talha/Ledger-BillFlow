@@ -1,6 +1,7 @@
 import jwt from 'jsonwebtoken';
 import User from '../models/User.js';
-import { env } from '../config/environment.js';
+import { env } from '../config/environment.js'
+import Customer from '../models/Customer.js';
 import { ApiError } from '../utils/apiResponse.js';
 import { asyncHandler } from '../utils/asyncHandler.js';
 
@@ -16,6 +17,20 @@ export const authenticate = asyncHandler(async (req, res, next) => {
   const user = await User.findById(payload.sub);
   if (!user || user.tokenVersion !== payload.v) throw new ApiError(401, 'Your session has expired');
   req.user = user;
+  if (user.role === 'customer') {
+    const activeAccount = await Customer.exists({
+      userId: user._id,
+      archived: false,
+      accountDisabled: { $ne: true },
+    });
+
+    if (!activeAccount) {
+      throw new ApiError(
+        403,
+        'Your customer account is disabled. Please contact the business.'
+      );
+    }
+  }
   next();
 });
 

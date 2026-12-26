@@ -23,6 +23,11 @@ const schema = new mongoose.Schema({
   totalCycles: Number,
   cancelAtPeriodEnd: { type: Boolean, default: false },
   endedAt: Date,
+
+  // Email notification tracking
+  activationEmailSentAt: { type: Date, default: null },
+  expiryReminder7DayFor: { type: Date, default: null },
+  expiryReminder1DayFor: { type: Date, default: null },
 }, { timestamps: true });
 
 schema.index({ businessId: 1, status: 1 });

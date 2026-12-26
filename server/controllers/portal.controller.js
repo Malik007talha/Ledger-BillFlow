@@ -99,8 +99,8 @@ export async function account(req, res) {
   const customers = await Customer.find({
     userId: req.user._id,
     archived: false,
-    accountDeleted: { $ne: true },
-  })
+    accountDisabled: { $ne: true },
+    })
     .select('name email phone company taxId address businessId stripePaymentMethodId')
     .populate('businessId', 'name').lean();
   return ok(res, customers.map(({ stripePaymentMethodId, ...c }) => ({ ...c, hasSavedCard: Boolean(stripePaymentMethodId) })));
@@ -111,8 +111,8 @@ async function myCustomer(req) {
     _id: req.params.id,
     userId: req.user._id,
     archived: false,
-    accountDeleted: { $ne: true },
-  });
+    accountDisabled: { $ne: true },
+    });
     if (!customer) throw notFoundError('Account');
   return customer;
 }

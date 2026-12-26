@@ -1,0 +1,47 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+</head>
+<body style="margin:0;background:#f4f5f7;font-family:Arial,Helvetica,sans-serif;color:#1f2937">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
+    <tr>
+      <td align="center" style="padding:24px 12px">
+        <table role="presentation" width="100%" style="max-width:520px;background:#fff;border:1px solid #e5e7eb;border-radius:8px">
+          <tr>
+            <td style="padding:28px">
+              <h1 style="font-size:22px;margin:0 0 16px">A New Plan Is Available!</h1>
+
+              <p style="font-size:14px;line-height:1.6">
+                Hello {{name}},
+              </p>
+
+              <p style="font-size:14px;line-height:1.6">
+                {{merchantName}} from {{businessName}} has introduced a new subscription plan for customers.
+              </p>
+
+              <div style="background:#f9fafb;border:1px solid #e5e7eb;border-radius:8px;padding:16px;margin:20px 0">
+                <h2 style="font-size:18px;margin:0 0 12px">{{planName}}</h2>
+                <p style="font-size:16px;margin:8px 0"><strong>Price:</strong> {{price}}</p>
+                <p style="font-size:14px;margin:8px 0"><strong>Billing:</strong> {{interval}}</p>
+                <p style="font-size:14px;line-height:1.6;margin:12px 0 0">{{description}}</p>
+              </div>
+
+              <p style="text-align:center;margin:24px 0">
+                <a href="{{link}}" style="display:inline-block;background:#166534;color:#fff;text-decoration:none;padding:12px 22px;border-radius:6px;font-size:14px">
+                  View Subscription Plans
+                </a>
+              </p>
+
+              <p style="font-size:13px;color:#6b7280">
+                Regards,<br>{{businessName}}
+              </p>
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>

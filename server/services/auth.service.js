@@ -2,6 +2,7 @@ import crypto from 'node:crypto';
 import jwt from 'jsonwebtoken';
 import User from '../models/User.js';
 import Business from '../models/Business.js';
+import Customer from '../models/Customer.js';
 import BusinessSettings from '../models/BusinessSettings.js';
 import { env } from '../config/environment.js';
 import { ApiError } from '../utils/apiResponse.js';
@@ -32,7 +33,26 @@ export async function registerMerchant({ name, email, password, businessName, cu
 
 export async function login({ email, password }) {
   const user = await User.findOne({ email }).select('+password');
-  if (!user || !(await user.comparePassword(password))) throw new ApiError(401, 'Incorrect email or password');
+
+  if (!user || !(await user.comparePassword(password))) {
+    throw new ApiError(401, 'Incorrect email or password');
+  }
+
+  if (user.role === 'customer') {
+    const activeAccount = await Customer.exists({
+      userId: user._id,
+      archived: false,
+      accountDisabled: { $ne: true },
+        });
+
+    if (!activeAccount) {
+      throw new ApiError(
+        403,
+        'Your customer account is disabled. Please contact the business.'
+      );
+    }
+  }
+
   return user;
 }
 

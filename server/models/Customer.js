@@ -14,11 +14,11 @@ const schema = new mongoose.Schema({
   stripeCustomerId: String,
   stripePaymentMethodId: String,
   archived: { type: Boolean, default: false },
-  accountDeleted: {
+  accountDisabled: {
     type: Boolean,
     default: false,
   },
-  accountDeletedAt: {
+  accountDisabledAt: {
     type: Date,
     default: null,
   },

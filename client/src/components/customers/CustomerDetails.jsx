@@ -28,39 +28,70 @@ export default function CustomerDetails({ profile, reload }) {
     await reload();
   };
 
-  const permanentlyDeleted = () => {
-    navigate('/app/customers');
-  };
+  const archived = () => navigate('/app/customers');
 
   const a = c.address || {};
   const rows = subscriptions.map((s) => ({ ...s, customerId: c }));
 
+  const toggleAccount = c.accountDisabled
+    ? () => run(
+        () => customerService.enableAccount(c._id),
+        'Customer account enabled successfully',
+        done
+      )
+    : () => run(
+        () => customerService.disableAccount(c._id),
+        'Customer account disabled successfully',
+        done
+      );
+
   return (
     <>
-      <PageHeader title={c.name} subtitle={c.accountDeleted ? 'Portal account deleted' : c.archived ? 'Archived' : c.company}>
-        {!c.accountDeleted && (
-          c.archived ? (
-            <Button onClick={() => run(() => customerService.restore(c._id), 'Customer restored', done)}>
-              Restore
+      <PageHeader
+        title={c.name}
+        subtitle={
+          c.archived
+            ? 'Archived'
+            : c.accountDisabled
+              ? 'Account Disabled'
+              : c.company || 'Active Customer'
+        }
+      >
+        {!c.archived && (
+          <>
+            <Button
+              variant="secondary"
+              onClick={() => setModal('edit')}
+            >
+              Edit
             </Button>
-          ) : (
-            <>
-              <Button variant="secondary" onClick={() => setModal('edit')}>
-                Edit
-              </Button>
-              <Button variant="secondary" busy={busy} onClick={() => run(() => customerService.invite(c._id), true, done)}>
-                Invite to portal
-              </Button>
-              <Button variant="danger" onClick={() => setModal('archive')}>
-                Archive
-              </Button>
-            </>
-          )
+
+            <Button
+              variant={c.accountDisabled ? 'primary' : 'danger'}
+              busy={busy}
+              onClick={() => setModal(c.accountDisabled ? 'enable' : 'disable')}
+            >
+              {c.accountDisabled ? 'Enable Account' : 'Disable Account'}
+            </Button>
+
+            <Button
+              variant="danger"
+              onClick={() => setModal('archive')}
+            >
+              Archive
+            </Button>
+          </>
         )}
 
-        {!c.accountDeleted && (
-          <Button variant="danger" onClick={() => setModal('delete')}>
-            Delete Permanently
+        {c.archived && (
+          <Button
+            onClick={() => run(
+              () => customerService.restore(c._id),
+              'Customer restored',
+              done
+            )}
+          >
+            Restore
           </Button>
         )}
       </PageHeader>
@@ -69,50 +100,94 @@ export default function CustomerDetails({ profile, reload }) {
         ['Email', c.email],
         ['Phone', c.phone],
         ['Tax ID', c.taxId],
-        ['Address', [a.line1, a.city, a.state, a.postalCode, a.country].filter(Boolean).join(', ')],
-        ['Portal access', c.accountDeleted ? 'Permanently deleted' : c.userId ? 'Invited' : 'Not invited'],
-        ['Outstanding balance', business.data && money(outstanding, business.data.currency)],
+        ['Address', [
+          a.line1,
+          a.city,
+          a.state,
+          a.postalCode,
+          a.country
+        ].filter(Boolean).join(', ')],
+        [
+          'Account Status',
+          c.accountDisabled ? 'Disabled' : 'Enabled'
+        ],
+        [
+          'Portal Access',
+          c.accountDisabled
+            ? 'Blocked'
+            : c.userId
+              ? 'Available'
+              : 'Not linked'
+        ],
+        [
+          'Outstanding Balance',
+          business.data && money(outstanding, business.data.currency)
+        ],
       ]} />
 
-      <h2 className="mb-2 mt-6 text-sm font-semibold">Subscriptions</h2>
+      <h2 className="mb-2 mt-6 text-sm font-semibold">
+        Subscriptions
+      </h2>
       <SubscriptionTable rows={rows} />
 
-      <h2 className="mb-2 mt-6 text-sm font-semibold">Invoices</h2>
+      <h2 className="mb-2 mt-6 text-sm font-semibold">
+        Invoices
+      </h2>
       <InvoiceTable rows={invoices} />
 
-      <h2 className="mb-2 mt-6 text-sm font-semibold">Payments</h2>
+      <h2 className="mb-2 mt-6 text-sm font-semibold">
+        Payments
+      </h2>
       <PaymentTable base="/app/payments" rows={payments} />
 
       {modal === 'edit' && (
-        <Modal title="Edit customer" onClose={() => setModal(null)}>
+        <Modal
+          title="Edit customer"
+          onClose={() => setModal(null)}
+        >
           <CustomerForm
             customer={c}
-            onSubmit={(v) => run(() => customerService.update(c._id, v), 'Customer saved', done)}
+            onSubmit={(v) => run(
+              () => customerService.update(c._id, v),
+              'Customer saved',
+              done
+            )}
           />
         </Modal>
+      )}
+
+      {modal === 'disable' && (
+        <ConfirmDialog
+          title="Disable customer account?"
+          message="The customer will no longer be able to log in to the portal. Their profile, invoices, payments, balances and subscriptions will remain unchanged."
+          confirmLabel="Disable Account"
+          busy={busy}
+          onConfirm={toggleAccount}
+          onClose={() => setModal(null)}
+        />
+      )}
+
+      {modal === 'enable' && (
+        <ConfirmDialog
+          title="Enable customer account?"
+          message="The customer will be able to log in to the portal again. All existing financial records and subscriptions will remain unchanged."
+          confirmLabel="Enable Account"
+          busy={busy}
+          onConfirm={toggleAccount}
+          onClose={() => setModal(null)}
+        />
       )}
 
       {modal === 'archive' && (
         <ConfirmDialog
           title="Archive customer?"
-          message="History is kept. Live subscriptions must be cancelled first."
+          message="Customer history will be retained. Live subscriptions must be cancelled before archiving."
           confirmLabel="Archive"
           busy={busy}
-          onConfirm={() => run(() => customerService.archive(c._id), 'Customer archived', done)}
-          onClose={() => setModal(null)}
-        />
-      )}
-
-      {modal === 'delete' && (
-        <ConfirmDialog
-          title="Permanently delete customer portal account?"
-          message="This permanently removes the customer's portal login. The customer profile, invoices, payments, subscriptions, and financial history will remain available to your business."
-          confirmLabel="Delete Permanently"
-          busy={busy}
           onConfirm={() => run(
-            () => customerService.permanentlyDelete(c._id),
-            'Customer portal account deleted. Financial records retained.',
-            permanentlyDeleted
+            () => customerService.archive(c._id),
+            'Customer archived',
+            archived
           )}
           onClose={() => setModal(null)}
         />

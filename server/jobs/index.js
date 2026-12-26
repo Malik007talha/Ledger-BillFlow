@@ -8,9 +8,10 @@ import billing from './billing.job.js';
 import overdue from './overdue-invoice.job.js';
 import retry from './payment-retry.job.js';
 import reminders from './dunning-reminder.job.js';
+import expiryReminders from './subscription-expiry-reminder.job.js';
 
 const owner = randomUUID();
-export const jobs = [renewal, invoices, billing, overdue, retry, reminders];
+export const jobs = [renewal, invoices, billing, overdue, retry, reminders, expiryReminders];
 
 /** Database lock so only one server instance runs a job at a time. */
 export async function runLocked(job, ttlMs = 14 * 60_000) {

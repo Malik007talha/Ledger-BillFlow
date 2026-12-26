@@ -4,108 +4,100 @@ import assert from 'node:assert/strict';
 
 import Customer from '../models/Customer.js';
 import User from '../models/User.js';
-import { permanentlyDeleteCustomer } from '../services/customer.service.js';
+import {
+  disableAccount,
+  enableAccount,
+} from '../controllers/customer.controller.js';
 
-test('deletes customer login but preserves customer profile', async () => {
+function mockResponse() {
+  return {
+    statusCode: 200,
+    status(code) {
+      this.statusCode = code;
+      return this;
+    },
+    json(data) {
+      this.body = data;
+      return this;
+    },
+  };
+}
+
+test('disables customer account and invalidates existing sessions', async () => {
   const originalFindOne = Customer.findOne;
-  const originalCount = Customer.countDocuments;
-  const originalDelete = User.deleteOne;
-
-  const userId = 'customer-user-123';
+  const originalUpdateOne = User.updateOne;
 
   const customer = {
     _id: 'customer-123',
     businessId: 'business-123',
-    userId,
-    archived: false,
-    accountDeleted: false,
-    accountDeletedAt: null,
+    userId: 'user-123',
+    accountDisabled: false,
+    accountDisabledAt: null,
     save: async function () {
       return this;
     },
   };
 
-  let deletedUser = false;
+  let updatedUser = false;
 
   try {
     Customer.findOne = async () => customer;
-    Customer.countDocuments = async () => 0;
-    User.deleteOne = async (filter) => {
-      assert.equal(String(filter._id), userId);
+
+    User.updateOne = async (filter, update) => {
+      assert.equal(String(filter._id), 'user-123');
       assert.equal(filter.role, 'customer');
-      deletedUser = true;
+      assert.equal(update.$inc.tokenVersion, 1);
+      updatedUser = true;
     };
 
-    const result = await permanentlyDeleteCustomer(customer);
+    const req = {
+      params: { id: 'customer-123' },
+      businessId: 'business-123',
+    };
 
-    assert.equal(result.accountDeleted, true);
-    assert.equal(result.archived, true);
-    assert.equal(result.userId, undefined);
-    assert.ok(result.accountDeletedAt instanceof Date);
-    assert.equal(deletedUser, true);
+    const res = mockResponse();
+
+    await disableAccount(req, res);
+
+    assert.equal(customer.accountDisabled, true);
+    assert.ok(customer.accountDisabledAt instanceof Date);
+    assert.equal(updatedUser, true);
   } finally {
     Customer.findOne = originalFindOne;
-    Customer.countDocuments = originalCount;
-    User.deleteOne = originalDelete;
+    User.updateOne = originalUpdateOne;
   }
 });
 
-test('does not delete an already deleted customer again', async () => {
+test('enables customer account without changing login ownership', async () => {
   const originalFindOne = Customer.findOne;
 
   const customer = {
     _id: 'customer-123',
     businessId: 'business-123',
-    accountDeleted: true,
-  };
-
-  try {
-    Customer.findOne = async () => customer;
-
-    await assert.rejects(
-      permanentlyDeleteCustomer(customer),
-      { message: 'Customer account is already deleted' }
-    );
-  } finally {
-    Customer.findOne = originalFindOne;
-  }
-});
-
-test('keeps login when another active customer profile uses it', async () => {
-  const originalFindOne = Customer.findOne;
-  const originalCount = Customer.countDocuments;
-  const originalDelete = User.deleteOne;
-
-  const userId = 'shared-customer-user';
-
-  const customer = {
-    _id: 'customer-123',
-    businessId: 'business-123',
-    userId,
-    archived: false,
-    accountDeleted: false,
+    userId: 'user-123',
+    accountDisabled: true,
+    accountDisabledAt: new Date(),
     save: async function () {
       return this;
     },
   };
 
-  let deletedUser = false;
-
   try {
     Customer.findOne = async () => customer;
-    Customer.countDocuments = async () => 1;
-    User.deleteOne = async () => {
-      deletedUser = true;
+
+    const req = {
+      params: { id: 'customer-123' },
+      businessId: 'business-123',
     };
 
-    await permanentlyDeleteCustomer(customer);
+    const res = mockResponse();
 
-    assert.equal(customer.accountDeleted, true);
-    assert.equal(customer.userId, undefined);
-    assert.equal(deletedUser, false);
+    await enableAccount(req, res);
+
+    assert.equal(customer.accountDisabled, false);
+    assert.equal(customer.accountDisabledAt, null);
+    assert.equal(customer.userId, 'user-123');
   } finally {
     Customer.findOne = originalFindOne;
-    Customer.countDocuments = originalCount;
-    User.deleteOne = originalDelete;
   }
 });
